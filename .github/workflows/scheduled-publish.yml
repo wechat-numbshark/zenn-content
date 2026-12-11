@@ -1,0 +1,47 @@
+name: Scheduled Zenn Article Publisher
+
+on:
+  schedule:
+    # Runs daily at 01:00 UTC = 10:00 JST (peak Japanese developer reading time)
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-due-articles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flip scheduled articles due today (JST) to published=true
+        run: |
+          python3 - << 'PY'
+          import json
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+
+          jst_today = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+          sched = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          changed = []
+          for dt, rel in sorted(sched.items()):
+              if dt <= jst_today:
+                  p = Path(rel)
+                  if p.exists():
+                      txt = p.read_text(encoding="utf-8")
+                      if "published: false" in txt:
+                          p.write_text(txt.replace("published: false", "published: true", 1), encoding="utf-8")
+                          changed.append(rel)
+          print(f"JST_TODAY={jst_today} PUBLISHED_NOW={changed}")
+          PY
+      - name: Commit & push if any article became published
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "Neo Content Autopilot"
+            git config user.email "neo@buildwithneo.cn"
+            git add articles/
+            git commit -m "publish: auto-publish scheduled Zenn article ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
+            git push
+          else
+            echo "No articles due today."
+          fi
