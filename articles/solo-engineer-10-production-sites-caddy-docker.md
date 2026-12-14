@@ -3,7 +3,7 @@ title: "個人（1名体制）で10個の本番サービスを安定運用する
 emoji: "🛠️"
 type: "tech"
 topics: ["docker", "caddy", "cloudflare", "indiedev", "infrastructure"]
-published: false
+published: true
 ---
 
 大手企業と中小・スタートアップ双方の現場を経て独立し、現在は1名体制のフルスタック＆AIエンジニアとして、個人サイト・AI SaaS・越境EC・MCPサーバー・オープンソースデモなど **10個以上の本番サービス** を同時に運用しています。
